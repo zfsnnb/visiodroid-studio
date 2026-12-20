@@ -33,6 +33,10 @@
 |---|---|---|
 | ![](docs/screenshots/14-about-contact.png) | ![](docs/screenshots/15-build-environment.png) | ![](docs/screenshots/16-terminal-settings.png) |
 
+| 软件更新（空接口） | 隐私政策 |
+|---|---|
+| ![](docs/screenshots/17-update.png) | ![](docs/screenshots/18-privacy.png) |
+
 ## 功能一览
 
 ### 1. 代码编辑（宿主 `soraX/` + `app`）
