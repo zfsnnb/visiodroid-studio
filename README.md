@@ -21,6 +21,10 @@
 |---|---|---|
 | ![](docs/screenshots/06-toolbox.png) | ![](docs/screenshots/07-new-project.png) | ![](docs/screenshots/01-onboarding-splash.png) |
 
+| 项目列表 | 代码编辑器 | 文件树 |
+|---|---|---|
+| ![](docs/screenshots/08-project-list.png) | ![](docs/screenshots/09-editor.png) | ![](docs/screenshots/10-editor-files.png) |
+
 > 截图均由本仓库开源版 APK 在 Android 模拟器实测截取。
 
 ## 功能一览
