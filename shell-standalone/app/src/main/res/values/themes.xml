@@ -1,0 +1,7 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--
+        Theme.AppCompat.Light.NoActionBar 需与 AppCompatActivity 配合使用。
+        MainActivity 已修复为继承 AppCompatActivity，主题与 Activity 类型现已匹配。
+    -->
+    <style name="Theme.ComposeEmptyActivity" parent="Theme.AppCompat.Light.NoActionBar" />
+</resources>

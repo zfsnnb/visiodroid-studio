@@ -1,0 +1,9 @@
+{
+  "id": "vds.dev.color-tools",
+  "name": "颜色转换器",
+  "version": "1.0.0",
+  "author": "VisioDroid 官方",
+  "description": "在 HEX 与 RGB 之间转换选中的颜色值，支持一键复制结果。",
+  "main": "main.js",
+  "permissions": ["editor", "clipboard", "toast"]
+}

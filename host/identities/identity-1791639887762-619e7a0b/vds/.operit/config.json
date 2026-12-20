@@ -1,0 +1,20 @@
+{
+  "commands": [],
+  "description": "This is a blank workspace with only basic directory structure. You can edit .operit/config.json to configure project type, server, and commands.",
+  "export": {
+    "enabled": false
+  },
+  "preview": {
+    "previewButtonLabel": "",
+    "showPreviewButton": false,
+    "type": "terminal",
+    "url": ""
+  },
+  "projectType": "blank",
+  "server": {
+    "autoStart": false,
+    "enabled": false,
+    "port": 8080
+  },
+  "title": "Blank Workspace"
+}

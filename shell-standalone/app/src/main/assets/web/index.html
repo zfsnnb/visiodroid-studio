@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>VisioDroid Shell</title>
+    <style>
+        :root {
+            --md-primary: #6750A4;
+            --md-on-primary: #FFFFFF;
+            --md-surface: #FFFBFE;
+            --md-on-surface: #1C1B1F;
+            --md-outline: #79747E;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: var(--md-surface);
+            font-family: "Roboto", -apple-system, sans-serif;
+            color: var(--md-on-surface);
+            padding: env(safe-area-inset-top) env(safe-area-inset-right)
+                     env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            padding: 32px 24px;
+            text-align: center;
+        }
+
+        .icon-wrap {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--md-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 2px 8px rgba(103,80,164,0.3);
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 500;
+            color: var(--md-on-surface);
+        }
+
+        p {
+            font-size: 14px;
+            color: var(--md-outline);
+            line-height: 1.5;
+        }
+
+        .badge {
+            margin-top: 8px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--md-primary);
+            font-size: 12px;
+            color: var(--md-primary);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+            margin-right: 6px;
+            display: inline-block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.4; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon-wrap">🚀</div>
+        <h1>VisioDroid Shell</h1>
+        <p>
+            <span class="status-dot"></span>
+            壳模板加载成功，等待注入 Web 内容
+        </p>
+        <div class="badge">Template v2.0</div>
+    </div>
+
+    <script>
+        "use strict";
+
+        window.addEventListener("DOMContentLoaded", function () {
+            // VDS 桥接已就绪，可调用全量 API
+            if (window.VDS && typeof window.VDS.showToast === "function") {
+                window.VDS.showToast("VisioDroid Shell 已就绪");
+            }
+
+            // 兼容旧版 Shell 前缀
+            if (window.Shell && typeof window.Shell.showToast === "function") {
+                window.Shell.showToast("壳页面已就绪");
+            }
+        });
+
+        window.addEventListener("error", function (e) {
+            console.error("[Shell] JS Error:", e.message, "at", e.filename, ":", e.lineno);
+        });
+    </script>
+</body>
+</html>

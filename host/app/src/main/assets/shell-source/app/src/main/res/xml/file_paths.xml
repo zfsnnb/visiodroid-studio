@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    FileProvider 路径配置
+    对应 AndroidManifest.xml 中 provider 的 android:resource="@xml/file_paths"
+    放置路径：res/xml/file_paths.xml
+
+    .camera_tmp/  ── takePhoto() 拍照临时输出目录（filesDir 下）
+    .           ── 覆盖整个 filesDir，兼容其他文件操作
+-->
+<paths>
+    <!-- 拍照临时文件目录：context.filesDir/.camera_tmp/ -->
+    <files-path name="camera_tmp" path=".camera_tmp/" />
+    <!-- 兜底：覆盖整个 filesDir，防止其他子目录访问报错 -->
+    <files-path name="files_root" path="." />
+</paths>

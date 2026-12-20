@@ -1,0 +1,9 @@
+{
+  "id": "vds.dev.project-insight",
+  "name": "项目体检",
+  "version": "1.0.0",
+  "author": "VisioDroid 官方",
+  "description": "扫描项目结构，统计文件数量、总体积、代码类型分布，并找出体积最大的文件。",
+  "main": "main.js",
+  "permissions": ["file", "toast"]
+}

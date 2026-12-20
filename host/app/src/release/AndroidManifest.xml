@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 开源版：已移除广告 SDK（穿山甲 / 优量汇等）及其 FileProvider 声明。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application />
+</manifest>

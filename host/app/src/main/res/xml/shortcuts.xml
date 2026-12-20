@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="mcp_tools"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_mcp_short"
+        android:shortcutLongLabel="@string/shortcut_mcp_long">
+        <intent
+            android:action="vds.action.OPEN_MCP"
+            android:targetClass="com.zfsn.visiodroidstudio.mcp.McpManagerActivity"
+            android:targetPackage="com.zfsn.visiodroidstudio" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="create_project"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_create_short"
+        android:shortcutLongLabel="@string/shortcut_create_long">
+        <intent
+            android:action="vds.action.CREATE_PROJECT"
+            android:targetClass="com.zfsn.visiodroidstudio.CreateProjectActivity"
+            android:targetPackage="com.zfsn.visiodroidstudio" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="developer_toolbox"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_toolbox_short"
+        android:shortcutLongLabel="@string/shortcut_toolbox_long">
+        <intent
+            android:action="vds.action.OPEN_TOOLBOX"
+            android:targetClass="com.zfsn.visiodroidstudio.MainActivity"
+            android:targetPackage="com.zfsn.visiodroidstudio" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+   Sample backup rules file; uncomment and customize as necessary.
+   See https://developer.android.com/guide/topics/data/autobackup
+   for details.
+   Note: This file is ignored for devices older that API 31
+   See https://developer.android.com/about/versions/12/backup-restore
+-->
+<full-backup-content>
+  <exclude domain="file" path="signing/"/>
+  <exclude domain="file" path="xed_terminal/"/>
+  <exclude domain="sharedpref" path="xed_terminal_settings.xml"/>
+  <exclude domain="sharedpref" path="project_signing_credentials.xml"/>
+  <exclude domain="sharedpref" path="VisioDroid_Cloud_Backup.xml"/>
+  <exclude domain="sharedpref" path="VisioDroid_Auth_Prefs.xml"/>
+  <exclude domain="sharedpref" path="VisioDroid_Auth_Secure_Prefs.xml"/>
+  <exclude domain="sharedpref" path="pending_redeem_operation.xml"/>
+  <exclude domain="sharedpref" path="pending_redeem_operation_secure.xml"/>
+  <!--
+   <include domain="sharedpref" path="."/>
+   <exclude domain="sharedpref" path="device.xml"/>
+-->
+</full-backup-content>

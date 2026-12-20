@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+   Sample data extraction rules file; uncomment and customize as necessary.
+   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   for details.
+-->
+<data-extraction-rules>
+  <cloud-backup>
+    <exclude domain="file" path="signing/"/>
+    <exclude domain="file" path="xed_terminal/"/>
+    <exclude domain="sharedpref" path="xed_terminal_settings.xml"/>
+    <exclude domain="sharedpref" path="project_signing_credentials.xml"/>
+    <exclude domain="sharedpref" path="VisioDroid_Cloud_Backup.xml"/>
+    <exclude domain="sharedpref" path="VisioDroid_Auth_Prefs.xml"/>
+    <exclude domain="sharedpref" path="VisioDroid_Auth_Secure_Prefs.xml"/>
+    <exclude domain="sharedpref" path="pending_redeem_operation.xml"/>
+    <exclude domain="sharedpref" path="pending_redeem_operation_secure.xml"/>
+    <!-- TODO: Use <include> and <exclude> to control what is backed up.
+        <include .../>
+        <exclude .../>
+        -->
+  </cloud-backup>
+  <device-transfer>
+    <exclude domain="file" path="signing/"/>
+    <exclude domain="file" path="xed_terminal/"/>
+    <exclude domain="sharedpref" path="xed_terminal_settings.xml"/>
+    <exclude domain="sharedpref" path="project_signing_credentials.xml"/>
+    <exclude domain="sharedpref" path="VisioDroid_Cloud_Backup.xml"/>
+    <exclude domain="sharedpref" path="VisioDroid_Auth_Prefs.xml"/>
+    <exclude domain="sharedpref" path="VisioDroid_Auth_Secure_Prefs.xml"/>
+    <exclude domain="sharedpref" path="pending_redeem_operation.xml"/>
+    <exclude domain="sharedpref" path="pending_redeem_operation_secure.xml"/>
+  </device-transfer>
+  <!--
+    <device-transfer>
+        <include .../>
+        <exclude .../>
+    </device-transfer>
+    -->
+</data-extraction-rules>

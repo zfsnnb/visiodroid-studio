@@ -1,0 +1,9 @@
+{
+  "id": "vds.dev.todo-collector",
+  "name": "TODO 收集器",
+  "version": "1.0.0",
+  "author": "VisioDroid 官方",
+  "description": "扫描项目中的 TODO、FIXME、HACK 注释，生成可点击的待办清单报告。",
+  "main": "main.js",
+  "permissions": ["file", "toast"]
+}

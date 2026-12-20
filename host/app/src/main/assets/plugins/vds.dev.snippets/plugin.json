@@ -1,0 +1,9 @@
+{
+  "id": "vds.dev.snippets",
+  "name": "代码片段库",
+  "version": "1.0.0",
+  "author": "VisioDroid 官方",
+  "description": "在光标处插入常用片段：HTML5 骨架、fetch 请求、CSS 重置、Kotlin 数据类。",
+  "main": "main.js",
+  "permissions": ["editor", "toast"]
+}

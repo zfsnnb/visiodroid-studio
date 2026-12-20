@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>VDS 引擎与 API 检测</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #172033;
+      --muted: #586579;
+      --line: #dce3ec;
+      --primary: #2457d6;
+      --primary-soft: #eaf0ff;
+      --success: #137a4a;
+      --success-soft: #e8f7ef;
+      --danger: #b42318;
+      --danger-soft: #fff0ee;
+      --warning: #8a5700;
+      --warning-soft: #fff6df;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      min-width: 280px;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+    button, select { font: inherit; }
+    button { touch-action: manipulation; cursor: pointer; }
+    button:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid #9bb5ff;
+      outline-offset: 2px;
+    }
+    .shell { width: min(100%, 1040px); margin: 0 auto; padding: 16px 12px 48px; }
+    header { padding: 8px 2px 16px; }
+    h1 { margin: 0; font-size: 1.55rem; line-height: 1.25; }
+    header p { margin: 7px 0 0; color: var(--muted); }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .metric { padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .metric strong { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .metric span { display: block; color: var(--muted); font-size: .78rem; white-space: nowrap; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .toolbar button, .toolbar select, .card-actions button {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 11px;
+    }
+    .toolbar .primary { background: var(--primary); border-color: var(--primary); color: white; }
+    .toolbar .danger { color: var(--danger); border-color: #efb4ae; }
+    .toolbar button:disabled { opacity: .45; cursor: default; }
+    .progress { height: 4px; margin: 10px 0 14px; border-radius: 2px; overflow: hidden; background: #e3e8ef; }
+    .progress > div { height: 100%; width: 0; background: var(--primary); transition: width 180ms ease-out; }
+    .section-title { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 2px 8px; }
+    .section-title h2 { margin: 0; font-size: 1.05rem; }
+    .section-title span { color: var(--muted); font-size: .8rem; }
+    .list { display: grid; gap: 8px; }
+    .card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+    .card-main { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; padding: 12px; }
+    .status-dot { width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: #9aa6b5; }
+    .card[data-status="pass"] .status-dot { background: var(--success); }
+    .card[data-status="fail"] .status-dot, .card[data-status="timeout"] .status-dot { background: var(--danger); }
+    .card[data-status="manual"] .status-dot, .card[data-status="permission"] .status-dot { background: var(--warning); }
+    .card[data-status="cancelled"] .status-dot { background: #64748b; }
+    .card[data-status="running"] .status-dot { background: var(--primary); }
+    .test-name { margin: 0; font-size: .95rem; overflow-wrap: anywhere; }
+    .test-meta, .test-message { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+    .test-message { margin-top: 3px; }
+    .badge { padding: 3px 7px; border-radius: 999px; background: var(--surface-soft); color: var(--muted); font-size: .72rem; white-space: nowrap; }
+    .card-actions { display: flex; gap: 8px; padding: 0 12px 12px 32px; flex-wrap: wrap; }
+    .card-actions button { min-height: 40px; font-size: .82rem; }
+    details { border-top: 1px solid var(--line); }
+    summary { min-height: 44px; padding: 10px 12px; color: var(--primary); cursor: pointer; }
+    .detail { padding: 0 12px 12px; }
+    .detail h3 { margin: 10px 0 4px; font-size: .8rem; color: var(--muted); }
+    pre { margin: 0; max-height: 240px; overflow: auto; padding: 10px; border-radius: 6px; background: #f7f9fc; color: #263246; font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .notice { margin: 12px 0; padding: 12px; border: 1px solid #f0d18c; border-radius: var(--radius); background: var(--warning-soft); color: #684400; }
+    #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 10px 14px; border-radius: 7px; background: #233047; color: white; opacity: 0; pointer-events: none; transition: opacity 180ms; z-index: 20; }
+    #toast.show { opacity: 1; }
+    @media (min-width: 760px) {
+      .shell { padding-inline: 20px; }
+      .summary { grid-template-columns: repeat(6, 1fr); }
+      .toolbar { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .list { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <h1>VDS 引擎与 API 检测</h1>
+      <p>检测脚本、表达式、模板引擎及 WebView Bridge 的串联与并联能力。</p>
+    </header>
+
+    <section class="summary" aria-label="检测统计">
+      <div class="metric"><strong id="count-total">0</strong><span>总项目</span></div>
+      <div class="metric"><strong id="count-pass">0</strong><span>通过</span></div>
+      <div class="metric"><strong id="count-fail">0</strong><span>失败</span></div>
+      <div class="metric"><strong id="count-timeout">0</strong><span>超时</span></div>
+      <div class="metric"><strong id="count-missing">0</strong><span>能力缺失</span></div>
+      <div class="metric"><strong id="count-manual">0</strong><span>手动测试</span></div>
+    </section>
+
+    <section class="toolbar" aria-label="检测操作">
+      <button class="primary" id="run-safe" onclick="runAllChecks()">一键检测全部状态</button>
+      <button onclick="runParallel()">并联检测</button>
+      <button onclick="runErrorCheck()">一键检测错误</button>
+      <button onclick="copyAllErrors()">复制全部错误</button>
+      <button onclick="showProblems()">只看问题</button>
+      <button onclick="navigateProblem(-1)">上一个问题</button>
+      <button onclick="navigateProblem(1)">下一个问题</button>
+      <button class="danger" id="stop-run" onclick="stopRun()" disabled>停止检测</button>
+      <select id="group-filter" onchange="render()" aria-label="测试分组筛选"></select>
+    </section>
+    <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+    <div id="announcement" class="notice" aria-live="polite">等待检测。自动项目只调用安全、只读能力。</div>
+
+    <div class="section-title"><h2>自动检测</h2><span>支持串联和并联</span></div>
+    <section id="auto-list" class="list" aria-label="自动检测项目"></section>
+    <div class="section-title"><h2>手动检测</h2><span>可能需要权限或设备交互</span></div>
+    <section id="manual-list" class="list" aria-label="手动检测项目"></section>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+    const state = { results: new Map(), runToken: 0, running: false, problemsOnly: false, problemIndex: -1 };
+    const groups = ['全部', '引擎', '会话', '核心桥', '媒体', '传感器', '网络', '系统', '界面', '控制台', '手动'];
+
+    function getBridge(name) { return window[name]; }
+    function requireMethod(bridgeName, method) {
+      const bridge = getBridge(bridgeName);
+      if (!bridge) throw Object.assign(new Error('缺少 Bridge: ' + bridgeName), { code: 'MISSING' });
+      if (typeof bridge[method] !== 'function') throw Object.assign(new Error('缺少方法: ' + bridgeName + '.' + method), { code: 'MISSING' });
+      return bridge;
+    }
+    function parseMaybeJson(raw) {
+      if (typeof raw !== 'string') return raw;
+      const text = raw.trim();
+      if (!text || !/^[\[{]/.test(text)) return raw;
+      try { return JSON.parse(text); } catch (_) { return raw; }
+    }
+    function unwrap(raw) {
+      const parsed = parseMaybeJson(raw);
+      if (parsed && typeof parsed === 'object' && parsed.success === false) {
+        const error = new Error(parsed.error || parsed.message || 'Bridge 返回失败');
+        error.raw = raw;
+        throw error;
+      }
+      return parsed;
+    }
+    function assertValue(condition, message) { if (!condition) throw new Error(message); }
+    function resultValue(raw) {
+      const result = unwrap(raw);
+      return result && typeof result === 'object' && 'returnValue' in result ? String(result.returnValue) : String(result);
+    }
+    function syncCall(bridgeName, method, args) {
+      const bridge = requireMethod(bridgeName, method);
+      const raw = bridge[method].apply(bridge, args || []);
+      return { raw, parsed: unwrap(raw) };
+    }
+    function asyncCall(bridgeName, method, args, timeoutMs, callbackIndex) {
+      return new Promise((resolve, reject) => {
+        const bridge = requireMethod(bridgeName, method);
+        const callbackName = '__vds_validator_cb_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+        let settled = false;
+        const cleanup = () => { delete window[callbackName]; clearTimeout(timer); };
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          const error = new Error(bridgeName + '.' + method + ' 超时');
+          error.code = 'TIMEOUT';
+          reject(error);
+        }, timeoutMs || 10000);
+        window[callbackName] = raw => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          try { resolve({ raw, parsed: unwrap(raw) }); } catch (error) { reject(error); }
+        };
+        try {
+          args = [...(args || [])];
+          args.splice(callbackIndex == null ? args.length : callbackIndex, 0, callbackName);
+          const immediate = bridge[method].apply(bridge, args);
+          const parsed = parseMaybeJson(immediate);
+          if (parsed && parsed.success === false) throw Object.assign(new Error(parsed.error || '异步调用启动失败'), { raw: immediate });
+        } catch (error) {
+          settled = true;
+          cleanup();
+          reject(error);
+        }
+      });
+    }
+    async function asyncExpected(bridgeName, method, args, expected, callbackIndex, contains) {
+      const result = await asyncCall(bridgeName, method, args, 15000, callbackIndex);
+      const actual = resultValue(result.raw);
+      assertValue(contains ? actual.includes(expected) : actual === expected, '期望 '+expected+'，实际 '+actual);
+      return result;
+    }
+
+    const tests = [
+      { id:'bridge-vds', group:'核心桥', name:'VDS 主桥', input:'VDS.getBridgeVersion()', run:() => syncCall('VDS','getBridgeVersion',[]) },
+      { id:'bridge-shell', group:'核心桥', name:'Shell 别名桥', input:'Shell.getBridgeHealth()', run:() => syncCall('Shell','getBridgeHealth',[]) },
+      { id:'bridge-runtime', group:'核心桥', name:'运行宿主信息', input:'VDS.getRuntimeInfo()', run:() => syncCall('VDS','getRuntimeInfo',[]) },
+      { id:'bridge-json', group:'核心桥', name:'JSON 校验', input:'VDS.validateJson("{\\"ok\\":true}")', run:() => { const r=syncCall('VDS','validateJson',['{"ok":true}']); assertValue(r.raw===true||String(r.raw)==='true','JSON 校验失败'); return r; } },
+      { id:'bridge-hash', group:'核心桥', name:'文本 SHA-256', input:'VDS.sha256Text("VDS")', run:() => syncCall('VDS','sha256Text',['VDS']) },
+      { id:'bridge-mime', group:'核心桥', name:'MIME 推断', input:'VDS.guessMimeType("index.html")', run:() => syncCall('VDS','guessMimeType',['index.html']) },
+      { id:'bridge-command', group:'核心桥', name:'受限命令执行能力', input:'VDS.listApis() 包含 executeCommand', run:() => { const r=syncCall('VDS','listApis',[]); const apis=parseMaybeJson(r.raw)||[]; assertValue(Array.isArray(apis)&&apis.includes('executeCommand'),'命令执行 API 未注册'); return r; } },
+      { id:'engine-bsh', group:'引擎', name:'BeanShell', input:'2 + 3;', run:() => { const r=syncCall('VDS','runJava',['2 + 3;','']); assertValue(resultValue(r.raw)==='5','期望 5，实际 '+resultValue(r.raw)); return r; }, parallelRun:() => asyncExpected('VDS','runJavaAsync',['2 + 3;'],'5') },
+      { id:'engine-lua', group:'引擎', name:'LuaJ', input:'return tostring(6 * 7)', run:() => { const r=syncCall('VDS','runLua',['return tostring(6 * 7)','']); assertValue(resultValue(r.raw)==='42','期望 42'); return r; }, parallelRun:() => asyncExpected('VDS','runLuaAsync',['return tostring(6 * 7)'],'42') },
+      { id:'engine-rhino', group:'引擎', name:'Rhino', input:"['a','b'].join('-');", run:() => { const r=syncCall('VDS','runRhino',["['a','b'].join('-');",'']); assertValue(resultValue(r.raw)==='a-b','期望 a-b'); return r; }, parallelRun:() => asyncExpected('VDS','runRhinoAsync',["['a','b'].join('-');"],'a-b') },
+      { id:'engine-v8', group:'引擎', name:'Android V8 Sandbox', input:'return [1,2,3].map(x => x*2).join(",");', run:() => { const available=syncCall('VDS','isV8Available',[]); if (!(available.raw===true || String(available.raw)==='true')) throw Object.assign(new Error('设备不支持 JavaScriptSandbox'),{code:'MISSING'}); const r=syncCall('VDS','runV8',['return [1,2,3].map(x => x*2).join(",");','']); assertValue(resultValue(r.raw)==='2,4,6','期望 2,4,6'); return r; }, parallelRun:() => { const available=syncCall('VDS','isV8Available',[]); if (!(available.raw===true || String(available.raw)==='true')) throw Object.assign(new Error('设备不支持 JavaScriptSandbox'),{code:'MISSING'}); return asyncExpected('VDS','runV8Async',['return [1,2,3].map(x => x*2).join(",");'],'2,4,6'); } },
+      { id:'engine-math', group:'引擎', name:'mXparser', input:'sqrt(81) + 1', run:() => { const r=syncCall('VDS','evalMath',['sqrt(81) + 1','']); assertValue(Number(resultValue(r.raw))===10,'期望 10'); return r; }, parallelRun:() => asyncExpected('VDS','evalMathAsync',['sqrt(81) + 1'],'10') },
+      { id:'engine-jexl', group:'引擎', name:'JEXL3', input:'x * y', run:() => { const r=syncCall('VDS','runJexl',['x * y','',JSON.stringify({x:6,y:7})]); assertValue(resultValue(r.raw)==='42','期望 42'); return r; }, parallelRun:() => asyncExpected('VDS','runJexlAsync',['x * y',JSON.stringify({x:6,y:7})],'42',1) },
+      { id:'engine-juel', group:'引擎', name:'JUEL', input:'x + y', run:() => { const r=syncCall('VDS','runJuel',['x + y','',JSON.stringify({x:20,y:22})]); assertValue(resultValue(r.raw)==='42','期望 42'); return r; }, parallelRun:() => asyncExpected('VDS','runJuelAsync',['x + y',JSON.stringify({x:20,y:22})],'42',1) },
+      { id:'engine-thymeleaf', group:'引擎', name:'Thymeleaf', input:'<span th:text="${name}">x</span>', run:() => { const r=syncCall('VDS','runThymeleaf',['<span th:text="${name}">x</span>','',JSON.stringify({name:'Alice'})]); assertValue(resultValue(r.raw).includes('Alice'),'输出缺少 Alice'); return r; }, parallelRun:() => asyncExpected('VDS','runThymeleafAsync',['<span th:text="${name}">x</span>',JSON.stringify({name:'Alice'})],'Alice',1,true) },
+      { id:'engine-liquid', group:'引擎', name:'Liquid', input:'Hello {{ name }}', run:() => { const r=syncCall('VDS','runLiquid',['Hello {{ name }}','',JSON.stringify({name:'Alice'})]); assertValue(resultValue(r.raw).includes('Hello Alice'),'输出不正确'); return r; }, parallelRun:() => asyncExpected('VDS','runLiquidAsync',['Hello {{ name }}',JSON.stringify({name:'Alice'})],'Hello Alice',1,true) },
+      { id:'engine-freemarker', group:'引擎', name:'FreeMarker', input:'Hello ${name}', run:() => { const r=syncCall('VDS','runFreemarker',['Hello ${name}','',JSON.stringify({name:'Alice'})]); assertValue(resultValue(r.raw).includes('Hello Alice'),'输出不正确'); return r; }, parallelRun:() => asyncExpected('VDS','runFreemarkerAsync',['Hello ${name}',JSON.stringify({name:'Alice'})],'Hello Alice',1,true) },
+      { id:'engine-janino', group:'引擎', name:'Janino', input:'编译返回 42 的类', run:() => { const src='public class Jan { public static Object run(android.content.Context ctx, Object bridge) { return String.valueOf(6 * 7); } }'; const r=syncCall('VDS','runJanino',[src,'']); const p=parseMaybeJson(r.raw); assertValue(p && p.success===true,'Janino 同步执行失败: '+(p && p.message)); assertValue(String(p.result)==='42','期望 42，实际 '+p.result); return r; }, parallelRun:() => asyncCall('VDS','runJaninoAsync',['public class JanA { public static Object run(android.content.Context ctx, Object bridge) { return String.valueOf(6 * 7); } }'],15000,1).then(result => { const p=parseMaybeJson(result.raw); assertValue(p && p.success===true,'Janino 异步执行失败: '+(p && p.message)); assertValue(String(p.result)==='42','期望 42，实际 '+p.result); return result; }) },
+      { id:'engine-janino-error', group:'引擎', name:'Janino 编译错误', input:'语法错误源码', run:() => { const bridge=requireMethod('VDS','runJanino'); const raw=bridge.runJanino('public class Bad { syntax error here }',''); const p=parseMaybeJson(raw); assertValue(p && p.success===false,'编译错误用例应返回 success:false'); assertValue(p && p.errorType==='compile','期望 errorType=compile，实际 '+(p && p.errorType)); return {raw:raw,parsed:p}; } },
+      { id:'session-jexl', group:'会话', name:'JEXL Session 状态串联', input:'count 连续递增两次', run:() => { const id='validator_'+Date.now(); const b=requireMethod('VDS','createJexlSession'); assertValue(b.createJexlSession(id,JSON.stringify({count:0}))===true,'创建 Session 失败'); try { const a=syncCall('VDS','evalJexlSession',[id,'count = count + 1; count','']); const c=syncCall('VDS','evalJexlSession',[id,'count = count + 1; count','']); assertValue(resultValue(a.raw)==='1' && resultValue(c.raw)==='2','Session 状态未保持'); return {raw:[a.raw,c.raw],parsed:[a.parsed,c.parsed]}; } finally { requireMethod('VDS','closeJexlSession').closeJexlSession(id); } } },
+      { id:'media-apis', group:'媒体', name:'媒体 API 清单', input:'VDSMedia.listMediaApis()', run:() => syncCall('VDSMedia','listMediaApis',[]) },
+      { id:'media-volume', group:'媒体', name:'音量只读信息', input:'VDSMedia.getVolumeInfo()', run:() => syncCall('VDSMedia','getVolumeInfo',[]) },
+      { id:'sensor-apis', group:'传感器', name:'传感器 API 清单', input:'VDSSensor.listSensorApis()', run:() => syncCall('VDSSensor','listSensorApis',[]) },
+      { id:'sensor-list', group:'传感器', name:'传感器列表', input:'VDSSensor.getSensorList()', run:() => syncCall('VDSSensor','getSensorList',[]) },
+      { id:'sensor-distance', group:'传感器', name:'距离计算', input:'calcDistance(0,0,0,1)', run:() => syncCall('VDSSensor','calcDistance',[0,0,0,1]) },
+      { id:'network-apis', group:'网络', name:'网络 API 清单', input:'VDSNet.listNetworkApis()', run:() => syncCall('VDSNet','listNetworkApis',[]) },
+      { id:'network-info', group:'网络', name:'网络只读信息', input:'VDSNet.getDetailedNetworkInfo()', run:() => syncCall('VDSNet','getDetailedNetworkInfo',[]) },
+      { id:'system-apis', group:'系统', name:'系统 API 清单', input:'VDSSys.listSystemApis()', run:() => syncCall('VDSSys','listSystemApis',[]) },
+      { id:'system-info', group:'系统', name:'系统只读信息', input:'VDSSys.getSystemInfo()', run:() => syncCall('VDSSys','getSystemInfo',[]) },
+      { id:'system-memory', group:'系统', name:'内存信息', input:'VDSSys.getMemoryInfo()', run:() => syncCall('VDSSys','getMemoryInfo',[]) },
+      { id:'ui-apis', group:'界面', name:'界面 API 清单', input:'VDSUI.listUIApis()', run:() => syncCall('VDSUI','listUIApis',[]) },
+      { id:'ui-color', group:'界面', name:'颜色解析', input:'VDSUI.parseColor("#2457D6")', run:() => syncCall('VDSUI','parseColor',['#2457D6']) },
+      { id:'ui-density', group:'界面', name:'DP 转像素', input:'VDSUI.dpToPx(16)', run:() => syncCall('VDSUI','dpToPx',[16]) },
+      { id:'console-presence', group:'控制台', name:'预览控制台桥', input:'VDSConsole.post / clear', run:() => { const b=getBridge('VDSConsole'); if (!b) throw Object.assign(new Error('VDSConsole 仅在编辑器预览中提供'),{code:'MISSING'}); assertValue(typeof b.post==='function' && typeof b.clear==='function','控制台方法不完整'); return {raw:'post, clear',parsed:{post:true,clear:true}}; } },
+
+      { id:'manual-camera', group:'手动', name:'相机拍照', input:'VDSMedia.takePhoto("")', manual: true, permission:'android.permission.CAMERA' },
+      { id:'manual-gallery', group:'手动', name:'图库选择', input:'VDSMedia.pickImage(0, 0, 80, "")', manual: true, permission:'READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE' },
+      { id:'manual-location', group:'手动', name:'定位能力', input:'VDSSensor.getLastKnownLocation()', manual: true, permission:'ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION' },
+      { id:'manual-notification', group:'手动', name:'通知发送', input:'VDSSys.sendNotification(...)', manual: true, permission:'POST_NOTIFICATIONS' },
+      { id:'manual-sensors', group:'手动', name:'持续传感器监听', input:'startAccelerometer / startGyroscope', manual: true },
+      { id:'manual-dialogs', group:'手动', name:'系统对话框与选择器', input:'VDSUI.showDatePicker / showTimePicker', manual: true },
+      { id:'manual-media', group:'手动', name:'声音与振动', input:'VDSMedia.playSystemSound / VDS.vibrate', manual: true },
+      { id:'manual-screen', group:'手动', name:'页面截图', input:'VDSUI.captureScreenshot', manual: true }
+    ];
+
+    function emptyResult(test) { return { id:test.id, status:test.manual?'manual':'pending', duration:0, input:test.input||'', raw:'', parsed:'', message:test.manual?(test.permission?'需要权限：'+test.permission:'需要用户交互'):'', stack:'', timestamp:'' }; }
+    tests.forEach(test => state.results.set(test.id, emptyResult(test)));
+
+    async function execute(test, token, parallel) {
+      const started = performance.now();
+      state.results.set(test.id, {...emptyResult(test), status:'running'}); render();
+      try {
+        if (test.manual) return state.results.get(test.id);
+        const value = await Promise.race([
+          Promise.resolve().then(parallel && test.parallelRun ? test.parallelRun : test.run),
+          new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('测试执行超时'),{code:'TIMEOUT'})), 15000))
+        ]);
+        if (token !== state.runToken) return null;
+        const result = { id:test.id, status:'pass', duration:performance.now()-started, input:test.input||'', raw:format(value && value.raw), parsed:format(value && value.parsed), message:'检测通过', stack:'', timestamp:new Date().toISOString() };
+        state.results.set(test.id,result); return result;
+      } catch (error) {
+        if (token !== state.runToken) return null;
+        const status = error.code==='MISSING'?'missing':error.code==='TIMEOUT'?'timeout':error.code==='PERMISSION'?'permission':'fail';
+        const result = { id:test.id,status,duration:performance.now()-started,input:test.input||'',raw:format(error.raw||''),parsed:'',message:error.message||String(error),stack:error.stack||'',timestamp:new Date().toISOString() };
+        state.results.set(test.id,result); return result;
+      } finally { render(); }
+    }
+
+    async function beginRun(mode) {
+      if (state.running) stopRun();
+      state.running=true; state.runToken++; const token=state.runToken;
+      document.getElementById('stop-run').disabled=false;
+      announce(mode==='serial'?'正在串联检测':'正在并联检测');
+      const automatic=tests.filter(test=>!test.manual);
+      if (mode==='parallel') await Promise.all(automatic.map(test=>execute(test,token,true)));
+      else for (const test of automatic) { if (token!==state.runToken) break; await execute(test,token); updateProgress(); }
+      if (token===state.runToken) { state.running=false; document.getElementById('stop-run').disabled=true; announce('检测完成，可运行错误自检或复制报告。'); render(); }
+    }
+    async function runSerial() { return beginRun('serial'); }
+    async function runParallel() { return beginRun('parallel'); }
+    async function runAllChecks() { await beginRun('serial'); runErrorCheck(); }
+    function stopRun() {
+      state.runToken++;
+      state.running=false;
+      for (const [id,result] of state.results) {
+        if (result.status==='running') state.results.set(id,{...result,status:'cancelled',message:'检测已取消'});
+      }
+      document.getElementById('stop-run').disabled=true;
+      announce('检测已停止。');
+      render();
+    }
+    async function runOne(id) { const test=tests.find(item=>item.id===id); if (!test || test.manual) return; const token=++state.runToken; await execute(test,token); announce('单项复测完成：'+test.name); }
+    function runErrorCheck() {
+      const errors=getErrors();
+      if (!errors.length) { announce('错误自检完成：当前没有执行错误。'); showToast('没有发现执行错误'); return; }
+      state.problemsOnly = true;
+      state.problemIndex = 0;
+      announce('错误自检发现 '+errors.length+' 项，已切换到问题视图。');
+      render();
+      navigateProblem(0);
+    }
+    function getErrors() { return [...state.results.values()].filter(result=>['fail','timeout','missing','permission','cancelled'].includes(result.status)); }
+    function showProblems() { state.problemsOnly = !state.problemsOnly; state.problemIndex = -1; announce(state.problemsOnly ? '已只显示问题项目。' : '已显示全部项目。'); render(); }
+    function navigateProblem(direction) {
+      const problems=getErrors();
+      if (!problems.length) { showToast('没有问题可跳转'); return; }
+      state.problemIndex=(state.problemIndex+direction+problems.length)%problems.length;
+      const id=problems[state.problemIndex].id;
+      const card=document.querySelector(`[data-test-id="${id}"]`);
+      card?.querySelector('details')?.setAttribute('open','');
+      card?.scrollIntoView({behavior:'smooth',block:'center'});
+      announce(`问题 ${state.problemIndex+1} / ${problems.length}`);
+    }
+    function errorReport(result) { const test=tests.find(item=>item.id===result.id); return ['VDS 引擎/API 错误报告','测试：'+(test?.name||result.id),'ID：'+result.id,'状态：'+result.status,'时间：'+result.timestamp,'耗时：'+result.duration.toFixed(1)+'ms','输入：'+result.input,'错误：'+result.message,'原始返回：'+result.raw,'Stack：'+result.stack].join('\n'); }
+    async function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+      else { const area=document.createElement('textarea'); area.value=text; area.style.position='fixed'; area.style.opacity='0'; document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove(); }
+    }
+    async function copyError(id) { const result=state.results.get(id); if (!result) return; await copyText(errorReport(result)); showToast('错误已复制'); }
+    async function copyAllErrors() { const errors=getErrors(); const text=errors.length?errors.map(errorReport).join('\n\n----------------\n\n'):'当前没有执行错误。'; await copyText(text); showToast(errors.length?'全部错误已复制':'没有错误可复制'); }
+    async function copyCall(id) { const test=tests.find(item=>item.id===id); if (!test) return; await copyText(test.input||''); showToast('调用代码已复制'); }
+
+    function format(value) { if (typeof value==='string') return value; try { return JSON.stringify(value,null,2); } catch (_) { return String(value); } }
+    function escapeHtml(value) { return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
+    function statusLabel(status) { return ({pending:'等待',running:'检测中',pass:'通过',fail:'失败',timeout:'超时',missing:'缺失',permission:'待权限',manual:'手动',cancelled:'已取消'})[status]||status; }
+    function cardTemplate(test) {
+      const result=state.results.get(test.id); const canCopy=['fail','timeout','missing','permission','cancelled'].includes(result.status);
+      return `<article class="card" data-test-id="${test.id}" data-status="${result.status}"><div class="card-main"><span class="status-dot" aria-hidden="true"></span><div><h3 class="test-name">${escapeHtml(test.name)}</h3><div class="test-meta">${escapeHtml(test.group)} · ${result.duration?result.duration.toFixed(1)+'ms':'未执行'}</div><div class="test-message">${escapeHtml(result.message||'等待检测')}</div></div><span class="badge">${statusLabel(result.status)}</span></div><div class="card-actions">${test.manual?`<button onclick="copyCall('${test.id}')">复制调用</button>`:`<button onclick="runOne('${test.id}')">单项复测</button>`}${canCopy?`<button onclick="copyError('${test.id}')">复制错误</button>`:''}</div><details><summary>查看详细信息</summary><div class="detail"><h3>输入</h3><pre>${escapeHtml(result.input)}</pre><h3>原始返回</h3><pre>${escapeHtml(result.raw||'无')}</pre><h3>解析结果</h3><pre>${escapeHtml(result.parsed||'无')}</pre><h3>错误堆栈</h3><pre>${escapeHtml(result.stack||'无')}</pre></div></details></article>`;
+    }
+    function render() {
+      const filter=document.getElementById('group-filter').value||'全部';
+      const visible=tests.filter(test=>(filter==='全部'||test.group===filter) && (!state.problemsOnly || getErrors().some(result=>result.id===test.id)));
+      document.getElementById('auto-list').innerHTML=visible.filter(test=>!test.manual).map(cardTemplate).join('');
+      document.getElementById('manual-list').innerHTML=visible.filter(test=>test.manual).map(cardTemplate).join('')||'<p class="test-meta">当前筛选没有手动项目。</p>';
+      const results=[...state.results.values()];
+      const count=status=>results.filter(result=>result.status===status).length;
+      document.getElementById('count-total').textContent=tests.length;
+      document.getElementById('count-pass').textContent=count('pass');
+      document.getElementById('count-fail').textContent=count('fail');
+      document.getElementById('count-timeout').textContent=count('timeout');
+      document.getElementById('count-missing').textContent=count('missing');
+      document.getElementById('count-manual').textContent=count('manual')+count('permission');
+      updateProgress();
+    }
+    function updateProgress() { const automatic=tests.filter(test=>!test.manual); const done=automatic.filter(test=>!['pending','running'].includes(state.results.get(test.id).status)).length; document.getElementById('progress-bar').style.width=(automatic.length?done/automatic.length*100:0)+'%'; }
+    function announce(message) { document.getElementById('announcement').textContent=message; }
+    let toastTimer;
+    function showToast(message) { const toast=document.getElementById('toast'); toast.textContent=message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove('show'),2200); }
+
+    const filter=document.getElementById('group-filter');
+    groups.forEach(group=>filter.add(new Option(group,group)));
+    window.addEventListener('error',event=>console.error('VDS Validator window.error',event.error||event.message));
+    window.addEventListener('unhandledrejection',event=>console.error('VDS Validator unhandledrejection',event.reason));
+    render();
+  </script>
+</body>
+</html>

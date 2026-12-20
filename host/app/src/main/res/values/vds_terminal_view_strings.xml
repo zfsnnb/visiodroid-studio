@@ -1,0 +1,5 @@
+<resources>
+    <string name="vds_terminal_paste_text">Paste</string>
+    <string name="vds_terminal_copy_text">Copy</string>
+    <string name="vds_terminal_text_selection_more">More&#8230;</string>
+</resources>

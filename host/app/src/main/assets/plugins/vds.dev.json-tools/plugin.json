@@ -1,0 +1,9 @@
+{
+  "id": "vds.dev.json-tools",
+  "name": "JSON 工具箱",
+  "version": "1.2.0",
+  "author": "VisioDroid 官方",
+  "description": "一键格式化和压缩当前 JSON 文件，自动校验语法并给出定位提示。",
+  "main": "main.js",
+  "permissions": ["editor", "toast"]
+}

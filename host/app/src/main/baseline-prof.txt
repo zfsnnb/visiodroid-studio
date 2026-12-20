@@ -1,0 +1,2 @@
+# Baseline Profile 待通过 baselineprofile 模块在 Android 设备上生成。
+# 请勿手写 HSPL 规则；运行 generateBaselineProfile 后提交采集结果。

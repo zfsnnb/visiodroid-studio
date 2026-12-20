@@ -1,0 +1,9 @@
+{
+  "id": "vds.dev.html-tools",
+  "name": "HTML 工具箱",
+  "version": "1.0.0",
+  "author": "VisioDroid 官方",
+  "description": "检查标签配对情况，一键插入移动端视口与 SEO 基础标签。",
+  "main": "main.js",
+  "permissions": ["editor", "toast"]
+}

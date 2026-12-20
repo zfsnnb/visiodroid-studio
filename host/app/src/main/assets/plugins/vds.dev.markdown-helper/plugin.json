@@ -1,0 +1,9 @@
+{
+  "id": "vds.dev.markdown-helper",
+  "name": "Markdown 助手",
+  "version": "1.0.0",
+  "author": "VisioDroid 官方",
+  "description": "根据标题层级生成目录，统计字数与阅读时间，适合写文档和博客。",
+  "main": "main.js",
+  "permissions": ["editor", "toast"]
+}

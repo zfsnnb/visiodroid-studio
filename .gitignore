@@ -1,0 +1,55 @@
+# ─────────────────────────────────────────────────────────────
+# VisioDroid Studio（开源版）Git 忽略规则
+# ─────────────────────────────────────────────────────────────
+
+# Gradle / Android 构建产物
+.gradle/
+build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+*.hprof
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 本地环境配置（含 sdk.dir / 本机路径）
+local.properties
+
+# 签名与密钥：绝不入库
+*.jks
+*.keystore
+*.p12
+keystore.properties
+signing.properties
+release.properties
+*.pfx
+
+# 例外：仓库自带的公开密钥库（Android 默认调试证书 / CA 信任库，均非发布密钥）
+!**/debug.p12
+!**/cacerts.p12
+
+# 产物
+*.apk
+*.aab
+*.aar
+
+# 日志与临时文件
+*.log
+*.log.err
+*.tmp
+*.bak
+*.orig
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 原生编译中间产物
+obj/
+jniLibs/**/lib*.so.tmp

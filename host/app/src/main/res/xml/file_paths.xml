@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 允许共享内部存储根目录 /storage/emulated/0/ -->
+    <root-path name="root" path="." />
+    <!-- 允许共享外部存储 -->
+    <external-path name="external" path="." />
+    <!-- 允许共享缓存目录（你打包zip用的） -->
+    <cache-path name="cache" path="." />
+    <!-- GPT Mobile 导出聊天记录使用外部应用文件目录 -->
+    <external-files-path name="external_files" path="." />
+    <external-path name="tt_external_root" path="." />
+    <external-path name="tt_external_download" path="Download" />
+    <external-files-path name="tt_external_files_download" path="Download" />
+    <files-path name="tt_internal_file_download" path="Download" />
+    <cache-path name="tt_internal_cache_download" path="Download" />
+</paths>

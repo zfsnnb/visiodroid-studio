@@ -1,0 +1,9 @@
+{
+  "id": "vds.dev.text-cleanup",
+  "name": "文本清理器",
+  "version": "1.1.0",
+  "author": "VisioDroid 官方",
+  "description": "批量清理行尾空格、多余空行，并在 Tab 与空格缩进之间一键转换。",
+  "main": "main.js",
+  "permissions": ["editor", "toast"]
+}
