@@ -2482,7 +2482,7 @@ private fun NodeRuntimeSourceHelpDialog(onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text("留空使用内置固定源：nodejs-mobile v18.20.4 Android zip。", style = MaterialTheme.typography.bodySmall)
-                Text("内置源地址：https://yuju.99kpk.top:81/pan/609/nodejs-mobile-v18.20.4-android.zip", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                Text("内置源地址：GitHub 官方 nodejs-mobile v18.20.4（开源版已移除私有地址，见 docs/RUNTIME_HOSTING.md）", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
                 Text("备用源地址：https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip", style = MaterialTheme.typography.bodySmall)
                 Text("自定义源支持 manifest JSON、直接 zip/7z、包含 {arch}/{abi} 的模板地址。", style = MaterialTheme.typography.bodySmall)
                 Text("nodejs-mobile runtime 需要包含 bin/<abi>/libnode.so。", style = MaterialTheme.typography.bodySmall)

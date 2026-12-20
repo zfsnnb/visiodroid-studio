@@ -29,9 +29,9 @@
 |---|---|---|
 | ![](docs/screenshots/11-settings-more.png) | ![](docs/screenshots/12-donate.png) | ![](docs/screenshots/13-about.png) |
 
-| 关于-联系与交流群 | | |
+| 关于-联系与交流群 | 构建环境 / 运行时下载 | 终端设置 |
 |---|---|---|
-| ![](docs/screenshots/14-about-contact.png) | | |
+| ![](docs/screenshots/14-about-contact.png) | ![](docs/screenshots/15-build-environment.png) | ![](docs/screenshots/16-terminal-settings.png) |
 
 ## 功能一览
 
@@ -264,6 +264,7 @@ docs/                 对接文档
 
 - 更新与公告：`docs/UPDATE_INTEGRATION.md`
 - 赞赏与联系方式：`docs/DONATE_INTEGRATION.md`
+- 运行时 / 工具链下载地址与自托管：`docs/RUNTIME_HOSTING.md`
 
 ## 许可证与第三方
 

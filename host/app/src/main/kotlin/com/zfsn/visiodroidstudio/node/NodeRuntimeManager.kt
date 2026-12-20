@@ -21,11 +21,12 @@ object NodeRuntimeManager {
     const val PREFS_NAME = "VisioDroid_Node_Runtime"
     const val PREF_MANIFEST_URL = "node_runtime_manifest_url"
     const val DEFAULT_MANIFEST_URL = ""
-    const val NODEJS_MOBILE_ANDROID_ZIP_URL = "https://yuju.99kpk.top:81/pan/609/nodejs-mobile-v18.20.4-android.zip"
+    const val NODEJS_MOBILE_ANDROID_ZIP_URL = "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
     const val NODEJS_MOBILE_ANDROID_ZIP_FALLBACK_URL = "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
-    const val VDS_NATIVE_SO_ARM64_V8A_URL = "https://yuju.99kpk.top:81/pan/609/vds-native-arm64-v8a.zip"
-    const val VDS_NATIVE_SO_ARMEABI_V7A_URL = "https://yuju.99kpk.top:81/pan/609/vds-native-armeabi-v7a.zip"
-    const val VDS_NATIVE_SO_X86_64_URL = "https://yuju.99kpk.top:81/pan/609/vds-native-x86_64.zip"
+    // 占位地址：VDS 自研 native so 无公开源，请自托管并替换，见 docs/RUNTIME_HOSTING.md
+    const val VDS_NATIVE_SO_ARM64_V8A_URL = "https://your-runtime-host.example/vds-native-arm64-v8a.zip"
+    const val VDS_NATIVE_SO_ARMEABI_V7A_URL = "https://your-runtime-host.example/vds-native-armeabi-v7a.zip"
+    const val VDS_NATIVE_SO_X86_64_URL = "https://your-runtime-host.example/vds-native-x86_64.zip"
     private val VDS_NATIVE_SHA256 = mapOf(
         "arm64-v8a" to "1039acae15631c5b93cb3d6196995a578b511eaf07a67ee438e6a88e105e0d83",
         "armeabi-v7a" to "d8aad6035481c4841e5a18686da5cc8ccde11bd64e1cf108419003630ab907f8",

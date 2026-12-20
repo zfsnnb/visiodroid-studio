@@ -111,23 +111,13 @@ class DownloadSourceParityTest {
     }
 
     @Test
-    fun nodePrefersYujuMirrorThenGithub() {
-        val yuju = "https://yuju.99kpk.top:81/pan/609/nodejs-mobile-v18.20.4-android.zip"
+    fun nodeUsesOfficialGithubAndPlaceholderNativeUrls() {
         val github = "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
-        // 旧版 NodeRuntimeManager 的 yuju 优先、GitHub 兜底。
-        assertTrue(nodeManager.contains(yuju))
+        val placeholder = "https://your-runtime-host.example/vds-native-arm64-v8a.zip"
         assertTrue(nodeManager.contains(github))
-        assertTrue("脚本缺少 yuju 镜像", install.contains(yuju))
-        assertTrue("脚本缺少 GitHub 兜底", install.contains(github))
-        assertTrue(
-            "镜像必须先于 GitHub 尝试",
-            install.indexOf(yuju) < install.indexOf(github)
-        )
-        // GitHub 兜底要走加速逻辑，不能裸下载。
-        assertTrue(install.contains("vds_download_github \"\$NODE_GITHUB_URL\""))
+        assertTrue(nodeManager.contains(placeholder))
+        assertTrue(install.contains(github))
     }
-
-    // ── 三条线路的语义 ──────────────────────────────────────────────────────
 
     @Test
     fun officialModeDisablesGithubAccelerator() {
