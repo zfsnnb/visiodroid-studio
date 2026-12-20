@@ -95,17 +95,98 @@
 
 更新、公告、赞赏可按 `docs/` 说明自行对接。
 
-## 快速开始
+## 快速开始（两种构建方式）
 
-环境要求：JDK 21、Android SDK（compileSdk 36）、NDK（仅原生模块需要）。
+### 方式一：在 Android 手机 / 平板的 IDE 内直接构建（推荐给普通用户）
+
+适合没有电脑的场景，应用自带工具链管理：
+
+1. **安装 APK**：从本仓库 Releases 下载 `VisioDroidStudio-OpenSource-1.0.54.apk` 安装（需 Android 8.0+，arm64-v8a）。
+2. **首次启动**：
+   - 按引导同意隐私协议；
+   - 授予「所有文件访问权限」（用于项目目录与安装产物）；
+   - 开启「安装未知应用」（用于安装打出的 APK）；
+   - 建议开启悬浮窗权限（预览浮窗、保活）。
+3. **安装构建环境（应用内自动完成）**：
+   - 进入「设置 → 终端环境 / 构建环境」，首次会根据设备架构下载 Ubuntu RootFS（下载顺序：中科大 → 华为云 → 阿里云 → GitHub 自动回退）；
+   - 构建组件（OpenJDK 21、Android SDK cmdline-tools、platforms/android-36、build-tools、NDK、CMake、Gradle 等）在首次打包时由应用按需安装到应用私有目录；
+   - 若某组件下载失败，重新进入「设置 → 构建环境」点重试即可，已完成的组件不会重复下载。
+4. **创建项目**：首页右下角 `+` → 选择 Web / Node / PHP 类型，填写项目名与版本号 → 一键创建 → 进入编辑器。
+5. **开发与预览**：编辑代码后点运行，本地服务在 `127.0.0.1` 随机端口启动，可直接浏览器预览或浮动窗预览。
+6. **打包 APK**：
+   - 进入「打包」页，选择打包模式（编译打包 / 普通打包）与签名（可用应用内生成的调试签名或导入自有 keystore）；
+   - 后台构建，完成后给出 APK 路径并可一键安装；
+   - 构图失败会输出日志与内存建议（`BuildHeapAdvisor` 会根据整机内存自动调整堆）。
+7. **开源版说明**：不再有账号/排行榜/广告/云备份/资源加密；更新与赞赏为空接口，见 `docs/`。
+
+### 方式二：在电脑上用 Android Studio / Gradle 构建
+
+#### 环境要求
+
+| 组件 | 版本 / 说明 |
+|---|---|
+| JDK | 21（`JAVA_HOME` 指向 JDK 21；AGP 要求 ≥17，Gradle 9 要求 17+） |
+| Android SDK | `compileSdk = 36`，`buildTools 36.0.0`，`platforms;android-36` |
+| NDK | 仅原生模块（终端/oniguruma 等）需要；未安装 NDK 时原生相关任务会失败，请安装 NDK r27+ 并配上 CMake |
+| CMake | 3.22+（NDK 自带版本即可） |
+| Gradle | 使用仓库自带 wrapper（`gradlew` / `gradlew.bat`），无需单独安装 |
+
+#### 配置 SDK 路径（三选一）
+
+1. 环境变量：`ANDROID_HOME` / `ANDROID_SDK_ROOT` 指向 SDK 目录（如 `D://sdk`）；
+2. 在仓库根目录或 `host/` 下新建 `local.properties`：
+   ```properties
+   sdk.dir=D:////sdk
+   ```
+3. 在 `host/` 下用 `ANDROID_HOME` 的 IDE（Android Studio）打开会自动生成 `local.properties`。
+
+注意：`local.properties` 已被 `.gitignore` 忽略，不要提交。
+
+#### 构建命令
 
 ```bash
 cd host
-./gradlew :app:assembleDebug      # 调试包
-./gradlew :app:assembleRelease    # 正式包（需自备签名）
+
+# 调试包（调试签名，直接安装）
+./gradlew :app:assembleDebug
+# 产物：app/build/outputs/apk/debug/app-debug.apk
+
+# 正式包（需要在 host 下配置签名，见下）
+./gradlew :app:assembleRelease
+# 产物：app/build/outputs/apk/release/app-release.apk
+
+# 只编译 Kotlin 快速验证
+./gradlew :app:compileDebugKotlin
+
+# 清理
+./gradlew clean
 ```
 
-`local.properties` 中的 `sdk.dir` 按本机路径填写，不要提交到仓库。
+Windows 用 `gradlew.bat` 替代 `./gradlew`。
+
+#### 正式签名配置
+
+`host/` 下新建 `keystore.properties`（不要提交）或在命令行传入：
+
+```properties
+VDS_RELEASE_STORE_FILE=E:////keys////my-release.jks
+VDS_RELEASE_STORE_PASSWORD=你的store密码
+VDS_RELEASE_KEY_ALIAS=your_alias
+VDS_RELEASE_KEY_PASSWORD=你的key密码
+```
+
+未配置时可以使用仓库生成的调试签名构建（仅测试用，不能上架）；发布请务必使用自己的 keystore。
+本仓库**不包含**原发布者的 `vds-release.jks`。
+
+#### 常见构建问题
+
+| 现象 | 处理 |
+|---|---|
+| `SDK location not found` | 检查 `local.properties` 的 `sdk.dir` 或 `ANDROID_HOME` |
+| `Unsupported class file major version` | 用 JDK 21 启动 Gradle：`JAVA_HOME` 设为 JDK 21 |
+| NDK/CMake 相关任务失败 | 安装 NDK 与 CMake，或确认 `sdk.dir` 下 `ndk/` 存在对应版本 |
+| 内存不足 / `read interrupted` | 给 Gradle 加 `-Dorg.gradle.jvmargs=-Xmx4g`，关闭其他应用 |
+| 首次构建很慢 | 需要下载 Gradle 依赖与 NDK 产物，属正常现象 |
 
 ### 可配置项
 

@@ -46,38 +46,50 @@ void updateCache(OnigCachedRegex *regex, OnigCachedResult result) {
 bool
 searchCached(OnigCachedRegex *regex, jlong cacheKey, const unsigned char *data, int start, int end,
              OnigRegion *outRegion) {
-    // First check if the cache is suitable
-    if (cacheKey != 0 && !regex->hasGAnchor && regex->lastResult.cacheKey == cacheKey) {
-        std::lock_guard<std::mutex> _{regex->cacheLock};
-        auto &lastResult = regex->lastResult;
-        if (lastResult.cacheKey == cacheKey && lastResult.lastSearchPosition <= start) {
-            // Last search result is no match
-            if (lastResult.region == nullptr) {
-                return false;
-            }
-            // Suitable non-empty last match
-            if (lastResult.region->num_regs > 0 &&
-                    std::max(0, lastResult.region->beg[0]) >= start &&
-                    std::max(0, lastResult.region->end[0]) <= end) {
-                onig_region_copy(outRegion, lastResult.region);
-                return true;
-            }
+    // 修复并发崩溃：同一 OnigRegex 可能被 AsyncAnalyzer 与其他线程同时使用，
+    // onig_search 内部状态非线程安全；缓存区也可能在读取时被其他线程释放导致 UAF。
+    // 整段搜索 + 缓存读写由同一把锁保护。
+    std::lock_guard<std::mutex> lock(regex->cacheLock);
+    auto &lastResult = regex->lastResult;
+
+    if (cacheKey != 0 && !regex->hasGAnchor && lastResult.cacheKey == cacheKey &&
+        lastResult.lastSearchPosition <= start) {
+        if (lastResult.region == nullptr) {
+            return false;
+        }
+        if (lastResult.region->num_regs > 0 &&
+            std::max(0, lastResult.region->beg[0]) >= start &&
+            std::max(0, lastResult.region->end[0]) <= end) {
+            onig_region_copy(outRegion, lastResult.region);
+            return true;
         }
     }
 
-    // Do the search
     OnigRegion *region = onig_region_new();
     int status = onig_search(regex->regex, data, data + end, data + start, data + end, region,
                              ONIG_OPTION_DEFAULT);
 
-    // no match or error
-    if (status == ONIG_MISMATCH || status < 0) {
+    if (regex->hasGAnchor) {
+        if (status == ONIG_MISMATCH || status < 0) {
+            onig_region_free(region, 1);
+            return false;
+        }
+        onig_region_copy(outRegion, region);
         onig_region_free(region, 1);
-        updateCache(regex, {cacheKey, start, nullptr});
-        return false;
+        return true;
     }
 
-    updateCache(regex, {cacheKey, start, region});
+    if (lastResult.region != nullptr) {
+        onig_region_free(lastResult.region, 1);
+        lastResult.region = nullptr;
+    }
+    lastResult.cacheKey = cacheKey;
+    lastResult.lastSearchPosition = start;
+    if (status == ONIG_MISMATCH || status < 0) {
+        onig_region_free(region, 1);
+        return false;
+    }
+    lastResult.region = region;
     onig_region_copy(outRegion, region);
     return true;
 }
