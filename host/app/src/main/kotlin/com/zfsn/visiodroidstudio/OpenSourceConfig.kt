@@ -12,7 +12,7 @@ object OpenSourceConfig {
     const val UPDATE_ENDPOINT = ""
 
     /** 作者联系 QQ；留空则相关入口不显示联系方式。 */
-    const val AUTHOR_QQ = ""
+    const val AUTHOR_QQ = "3064421626"
 
     /** 赞赏页说明文字；留空显示默认说明（开源版不内置赞赏渠道）。 */
     const val DONATE_TEXT = ""

@@ -830,7 +830,7 @@ if (!cameraReady) {
 );
 
 // 示例：APK 链接会自动保留 .apk 后缀，避免保存成 .bin
-var apkUrl = "https://yuju.99kpk.top:81/pan/935/LuaAppX%20Pro_1.1.6.apk";
+var apkUrl = "https://example.com/app.apk";
 var link = document.createElement("a");
 link.href = apkUrl;
 link.textContent = "下载 LuaAppX Pro 1.1.6";
@@ -854,7 +854,7 @@ document.body.appendChild(link);"""
             ),
             returnType = "JSON：{success, accepted?, downloadId?, fileName} 或 {success:false, error}",
             jsExample = """var result = JSON.parse(VDS.downloadFile(
-    "https://yuju.99kpk.top:81/pan/935/LuaAppX%20Pro_1.1.6.apk",
+    "https://example.com/app.apk",
     "LuaAppX Pro_1.1.6.apk",
     "application/vnd.android.package-archive"
 ));

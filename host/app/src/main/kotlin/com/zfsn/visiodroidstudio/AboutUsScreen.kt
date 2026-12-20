@@ -293,7 +293,7 @@ fun AboutUsScreen(
             SectionCard(title = "作者简介", icon = Icons.Rounded.Face) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AsyncImage(
-                        model = "https://q1.qlogo.cn/g?b=qq&nk=&s=100",
+                        model = "https://q1.qlogo.cn/g?b=qq&nk=3064421626&s=100",
                         contentDescription = "Avatar",
                         modifier = Modifier
                             .size(64.dp)
@@ -350,12 +350,6 @@ fun AboutUsScreen(
                         Color(0xFF1976D2)
                     ),
                     TechFeature(
-                        "云端备份与多端同步",
-                        "支持 WebDAV、FTP/FTPS 等云端备份，项目、配置与账号资料可随账号安全同步。",
-                        Icons.Rounded.CloudSync,
-                        Color(0xFF0288D1)
-                    ),
-                    TechFeature(
                         "插件与 28 项工具箱",
                         "插件扩展、VDS 调试控制台与 28 项开发者工具，覆盖编码、转换、诊断与安全处理。",
                         Icons.Rounded.Extension,
@@ -385,7 +379,7 @@ fun AboutUsScreen(
                     )
                     Spacer(Modifier.height(12.dp))
                     OutlinedButton(
-                        onClick = { launchQQ("", false) },
+                        onClick = { launchQQ("3064421626", false) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -395,77 +389,6 @@ fun AboutUsScreen(
                     }
                 }
             }
-
-            // -----------------------------------------------------------
-            // 5. 友情软件 (带申请入驻功能)
-            // -----------------------------------------------------------
-            SectionCard(title = "友情软件", icon = Icons.Rounded.Share) {
-                val friends = listOf(
-                    PartnerProject("Webx", "Web编辑器", "团队另款自研Web前端编辑器", "https://toolx.top"),
-                )
-                Column {
-                    friends.forEachIndexed { index, app ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    app.name,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 15.sp,
-                                    color = if (index == 0) Color.Red else Color.Unspecified
-                                )
-                                Text(
-                                    app.desc,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (index == 0) {
-                                        Color(0xFFE65100)
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
-                                )
-                            }
-                            TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(app.url))) }) {
-                                Text("查看")
-                            }
-                        }
-                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                    }
-                    // 申请入驻按钮
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 12.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                            .clickable { launchQQ("", false) }
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Rounded.AddCircleOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            "申请入驻 / 友情链接",
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                        IconButton(onClick = { showPartnerRule = true }, modifier = Modifier.size(24.dp)) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.HelpOutline,
-                                contentDescription = "查看申请规则",
-                                modifier = Modifier.size(18.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-
-            
 
             // -----------------------------------------------------------
             // 6. 软件官网（圆角可点击卡片）
@@ -478,7 +401,7 @@ fun AboutUsScreen(
                                 .apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
                         )
                     }.onFailure {
-                        Toast.makeText(context, "无法打开软件官网", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "无法打开仓库地址", Toast.LENGTH_SHORT).show()
                     }
                 },
                 modifier = Modifier
@@ -511,7 +434,7 @@ fun AboutUsScreen(
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "软件官网",
+                            "开源仓库",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -524,7 +447,7 @@ fun AboutUsScreen(
                     Spacer(Modifier.width(8.dp))
                     Icon(
                         Icons.AutoMirrored.Filled.OpenInNew,
-                        contentDescription = "打开软件官网",
+                        contentDescription = "打开仓库",
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
