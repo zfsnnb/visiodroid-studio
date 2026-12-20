@@ -25,6 +25,14 @@
 |---|---|---|
 | ![](docs/screenshots/08-project-list.png) | ![](docs/screenshots/09-editor.png) | ![](docs/screenshots/10-editor-files.png) |
 
+| 设置（下半：关于/隐私/赞赏/更新） | 赞赏与致谢（空名单） | 关于我们 |
+|---|---|---|
+| ![](docs/screenshots/11-settings-more.png) | ![](docs/screenshots/12-donate.png) | ![](docs/screenshots/13-about.png) |
+
+| 关于-联系与交流群 | | |
+|---|---|---|
+| ![](docs/screenshots/14-about-contact.png) | | |
+
 ## 功能一览
 
 ### 1. 代码编辑（宿主 `soraX/` + `app`）
@@ -97,27 +105,63 @@
 
 ## 快速开始（两种构建方式）
 
-### 方式一：在 Android 手机 / 平板的 IDE 内直接构建（推荐给普通用户）
+### 方式一：在 Android 手机 / 平板上的设备端 IDE 中构建**本项目**（和电脑同一套 Gradle 流程）
 
-适合没有电脑的场景，应用自带工具链管理：
+本项目本身是一个标准 Gradle/Android 工程，不依赖电脑：只要设备端 IDE 能提供 JDK 21 + Android SDK 36 + NDK，就能像在电脑上一样克隆仓库、同步 Gradle、编译出 APK（注意：这里说的是「构建 VisioDroid Studio 这个工程」，不是用它里面"创建项目"的功能）。
 
-1. **安装 APK**：从本仓库 Releases 下载 `VisioDroidStudio-OpenSource-1.0.54.apk` 安装（需 Android 8.0+，arm64-v8a）。
-2. **首次启动**：
-   - 按引导同意隐私协议；
-   - 授予「所有文件访问权限」（用于项目目录与安装产物）；
-   - 开启「安装未知应用」（用于安装打出的 APK）；
-   - 建议开启悬浮窗权限（预览浮窗、保活）。
-3. **安装构建环境（应用内自动完成）**：
-   - 进入「设置 → 终端环境 / 构建环境」，首次会根据设备架构下载 Ubuntu RootFS（下载顺序：中科大 → 华为云 → 阿里云 → GitHub 自动回退）；
-   - 构建组件（OpenJDK 21、Android SDK cmdline-tools、platforms/android-36、build-tools、NDK、CMake、Gradle 等）在首次打包时由应用按需安装到应用私有目录；
-   - 若某组件下载失败，重新进入「设置 → 构建环境」点重试即可，已完成的组件不会重复下载。
-4. **创建项目**：首页右下角 `+` → 选择 Web / Node / PHP 类型，填写项目名与版本号 → 一键创建 → 进入编辑器。
-5. **开发与预览**：编辑代码后点运行，本地服务在 `127.0.0.1` 随机端口启动，可直接浏览器预览或浮动窗预览。
-6. **打包 APK**：
-   - 进入「打包」页，选择打包模式（编译打包 / 普通打包）与签名（可用应用内生成的调试签名或导入自有 keystore）；
-   - 后台构建，完成后给出 APK 路径并可一键安装；
-   - 构图失败会输出日志与内存建议（`BuildHeapAdvisor` 会根据整机内存自动调整堆）。
-7. **开源版说明**：不再有账号/排行榜/广告/云备份/资源加密；更新与赞赏为空接口，见 `docs/`。
+#### 1. 设备要求
+
+| 项 | 建议 |
+|---|---|
+| 架构 | arm64-v8a（绝大多数 2020 年后机型） |
+| 系统 | Android 8.0+ |
+| 内存 | ≥ 6 GB（8 GB 更稳），Gradle 建议 `-Xmx2g ~ 3g` |
+| 存储 | 预留 ≥ 8 GB（SDK/NDK/Gradle 缓存 + 构建产物） |
+| 网络 | 首次需联网下载 Gradle 依赖、SDK/NDK 组件 |
+
+#### 2. 安装设备端 IDE
+
+- 推荐 **AndroidIDE**（开源，arm64，内置终端 + Gradle 支持 + JDK/SDK 管理器），或其它能在 Android 上运行 Gradle 构建的 IDE/Termux+Gradle 方案；
+- 安装后首次启动，让 IDE 初始化其私有目录下的工具链（JDK、Android SDK）。
+
+#### 3. 在 IDE 内补齐构建环境（和电脑一样）
+
+| 组件 | 版本 | 说明 |
+|---|---|---|
+| JDK | 21 | 在 IDE 的 SDK/JDK 管理里选择或下载 OpenJDK 21，并设为 Gradle JDK |
+| Android SDK Platform | `platforms;android-36` | `compileSdk = 36`，必须安装 |
+| Build-Tools | `36.0.0` | 打包资源/AAPT2 需要 |
+| Platform-Tools | 最新 | adb 等 |
+| NDK | 27.x（r27+） | 工程含 `soraX/oniguruma-native`、`terminal` 等原生模块，不装 NDK 会编译失败 |
+| CMake | 3.22+ | 同上 |
+
+#### 4. 获取源码并构建
+
+```bash
+# 在 IDE 终端（或 Termux）里
+git clone https://github.com/zfsnnb/visiodroid-studio.git
+cd visiodroid-studio/host
+
+# 若 IDE 未自动生成，手动写入 SDK 路径（替换为 IDE 里的实际路径）
+# echo "sdk.dir=/data/user/0/<ide包名>/files/sdk" > local.properties
+
+./gradlew :app:assembleDebug
+```
+
+1. **用 IDE 打开 `host/` 目录**（不是仓库根目录 —— 仓根没有 Gradle 设置文件，`host/` 才是宿主主工程）；
+2. 等待 Gradle Sync 完成，IDE 会读取/生成 `host/local.properties`；
+3. 首次构建会下载依赖并编译原生库，耗时可到 10–20 分钟，期间不要锁屏/杀后台；
+4. 产物：`host/app/build/outputs/apk/debug/app-debug.apk`，可直接安装；
+5. 正式包：在 `host/` 下准备 `keystore.properties`（见方式二）后执行 `./gradlew :app:assembleRelease`。
+
+#### 5. 设备端常见问题
+
+| 现象 | 处理 |
+|---|---|
+| `SDK location not found` | 检查 `host/local.properties` 的 `sdk.dir`，或给 Gradle 传 `-Pandroid.injected.sdk.dir=...` |
+| 原生任务失败（CMake/NDK） | 确认已装 NDK 27+ 与 CMake，并重启 IDE 让 Gradle 重新探测 |
+| OOM / 构建被系统杀 | 在 `host/gradle.properties` 设 `org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=768m`，并开启 IDE 的前台保活/关闭省电限制 |
+| 首次同步慢 | 正常（要下依赖）；可连 Wi-Fi 并保持屏幕常亮 |
 
 ### 方式二：在电脑上用 Android Studio / Gradle 构建
 

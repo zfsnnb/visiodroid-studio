@@ -19,7 +19,7 @@ private object ProjectCreationTelemetry {
 
     fun record(context: android.content.Context) {
         scope.launch {
-            runCatching { UserAuthManager.recordTaskEvent(context.applicationContext, "project_created") }
+            // 开源版：不做任何行为/启动统计
         }
     }
 }

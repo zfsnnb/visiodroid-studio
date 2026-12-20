@@ -2803,7 +2803,6 @@ fun EditorScreen(
                 // ── LSP：通知语言服务器文档已保存（textDocument/didSave）──
                 runCatching { VdsEditorTabRegistry.notifySaved(canonicalTarget) }
                 scope.launch { BackupManager.maybeRunScheduledBackup(context) }
-                scope.launch { UserAuthManager.recordTaskEvent(context, "file_saved") }
                 if (showToast && saveSuccessTipEnabled) Toast.makeText(context, "已保存", Toast.LENGTH_SHORT).show()
                 true
             } catch (_: Exception) {
@@ -2929,7 +2928,6 @@ fun EditorScreen(
         scope.launch {
             if (!saveDirtyFilesForBuild()) return@launch
             readProjectConfigForBuild()?.let { config ->
-                UserAuthManager.recordTaskEvent(context, "build_run")
                 projectConfigDataToBuild = config
                 showApkBuildScreen = true
             }
@@ -3157,7 +3155,6 @@ fun EditorScreen(
                 return@launch
             }
             previewRequest = request
-            UserAuthManager.recordTaskEvent(context, "preview_started")
             previewFullscreen = false
             previewVisible = true
         }
@@ -5690,7 +5687,6 @@ fun EditorScreen(
                                     if (isDirMode) f!!.mkdirs() else f!!.createNewFile()
                                 }
                                 if (success) {
-                                    UserAuthManager.recordTaskEvent(context, "file_created")
                                     revealTreeTarget(targetParent)
                                     showCreateDialog = false
                                     createParentDir = null

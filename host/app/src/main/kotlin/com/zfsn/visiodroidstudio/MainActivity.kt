@@ -159,7 +159,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import com.zfsn.visiodroidstudio.ui.screens.AboutUsScreen
-import com.zfsn.visiodroidstudio.ui.screens.TroubleshootScreen
 import com.zfsn.visiodroidstudio.ui.screens.PrivacyPolicyScreen
 import com.zfsn.visiodroidstudio.ui.screens.ConsentGateScreen
 import com.zfsn.visiodroidstudio.ui.screens.ProjectListScreen
@@ -399,8 +398,6 @@ fun AppRoot(
     }
     LaunchedEffect(consentGranted) {
         if (consentGranted) {
-            YunJuStatsManager.addStartup()
-            UserAuthManager.recordTaskEvent(context, "app_launches")
         }
     }
     // ★ 应用前后台切换：前台恢复上线，退到后台立即下线，保证在线人数准确
@@ -471,7 +468,7 @@ fun AppRoot(
 private enum class AppScreen {
     FEEDBACK,
     ACCOUNT,
-    PROJECT_LIST, SETTINGS, MCP, CLOUD_BACKUP, ABOUT, PRIVACY, UPDATE, UPDATE_HISTORY, LEADERBOARD, TROUBLESHOOT, DONATE, OPEN_SOURCE_LICENSES, TERMINAL_ENVIRONMENT, TERMINAL_SETTINGS, BACKGROUND_KEEPALIVE, ONBOARDING_PREVIEW, TOOLBOX, JSON_TOOL, BASE64_TOOL, URL_TOOL, HASH_TOOL, TIMESTAMP_TOOL, UUID_TOOL, JWT_TOOL, REGEX_TOOL, COLOR_TOOL, PASSWORD_TOOL, TEXT_STATS_TOOL, UNIX_PERMISSION_TOOL, CSS_GRADIENT_TOOL, CSS_UNIT_TOOL, XML_TOOL, RADIX_TOOL, STRING_ESCAPE_TOOL, TEXT_CASE_TOOL, UNICODE_TOOL, SEMVER_TOOL, IPV4_CIDR_TOOL, TEXT_DIFF_TOOL, URL_ANALYZER_TOOL, HMAC_TOOL, LINE_TOOL, DATE_TOOL, CERTIFICATE_TOOL, HTML_ENTITY_TOOL, AES_GCM_TOOL, PBKDF2_TOOL, PEM_KEY_TOOL, DIGEST_VERIFY_TOOL, JSON_PATH_TOOL, QUERY_STRING_TOOL, HTTP_STATUS_TOOL, MIME_TYPE_TOOL, HTTP_HEADER_TOOL, DOTENV_TOOL, HEX_UTF8_TOOL, JSON_LINES_TOOL, CRON_NORMALIZE_TOOL, URL_PATH_NORMALIZE_TOOL, COOKIE_PARSER_TOOL, BYTE_CAPACITY_TOOL, USER_AGENT_SUMMARY_TOOL, JSON_POINTER_TOOL, JSON_KEY_SORT_TOOL, LINE_ENDING_TOOL, WHITESPACE_TOOL, TEXT_CHUNK_TOOL, CRC32_TOOL, ADLER32_TOOL, BASE64_URL_TOOL, MARKDOWN_ESCAPE_TOOL, URL_COMPOSER_TOOL, BASE32_TOOL, BASE58_TOOL, ULID_TOOL, NANO_ID_TOOL, IPV6_TOOL, TIME_ZONE_TOOL, SQL_FORMATTER_TOOL
+    PROJECT_LIST, SETTINGS, MCP, CLOUD_BACKUP, ABOUT, PRIVACY, UPDATE, UPDATE_HISTORY, LEADERBOARD, DONATE, OPEN_SOURCE_LICENSES, TERMINAL_ENVIRONMENT, TERMINAL_SETTINGS, BACKGROUND_KEEPALIVE, ONBOARDING_PREVIEW, TOOLBOX, JSON_TOOL, BASE64_TOOL, URL_TOOL, HASH_TOOL, TIMESTAMP_TOOL, UUID_TOOL, JWT_TOOL, REGEX_TOOL, COLOR_TOOL, PASSWORD_TOOL, TEXT_STATS_TOOL, UNIX_PERMISSION_TOOL, CSS_GRADIENT_TOOL, CSS_UNIT_TOOL, XML_TOOL, RADIX_TOOL, STRING_ESCAPE_TOOL, TEXT_CASE_TOOL, UNICODE_TOOL, SEMVER_TOOL, IPV4_CIDR_TOOL, TEXT_DIFF_TOOL, URL_ANALYZER_TOOL, HMAC_TOOL, LINE_TOOL, DATE_TOOL, CERTIFICATE_TOOL, HTML_ENTITY_TOOL, AES_GCM_TOOL, PBKDF2_TOOL, PEM_KEY_TOOL, DIGEST_VERIFY_TOOL, JSON_PATH_TOOL, QUERY_STRING_TOOL, HTTP_STATUS_TOOL, MIME_TYPE_TOOL, HTTP_HEADER_TOOL, DOTENV_TOOL, HEX_UTF8_TOOL, JSON_LINES_TOOL, CRON_NORMALIZE_TOOL, URL_PATH_NORMALIZE_TOOL, COOKIE_PARSER_TOOL, BYTE_CAPACITY_TOOL, USER_AGENT_SUMMARY_TOOL, JSON_POINTER_TOOL, JSON_KEY_SORT_TOOL, LINE_ENDING_TOOL, WHITESPACE_TOOL, TEXT_CHUNK_TOOL, CRC32_TOOL, ADLER32_TOOL, BASE64_URL_TOOL, MARKDOWN_ESCAPE_TOOL, URL_COMPOSER_TOOL, BASE32_TOOL, BASE58_TOOL, ULID_TOOL, NANO_ID_TOOL, IPV6_TOOL, TIME_ZONE_TOOL, SQL_FORMATTER_TOOL
 }
 
 private enum class AccountReturnTarget { PROJECT_LIST, PROJECT_LIST_DRAWER_OPEN }
@@ -730,7 +727,6 @@ fun MainScreen(
             currentScreen == AppScreen.PRIVACY ||
             currentScreen == AppScreen.UPDATE ||
             currentScreen == AppScreen.FEEDBACK ||
-            currentScreen == AppScreen.TROUBLESHOOT ||
             currentScreen == AppScreen.DONATE ||
             currentScreen == AppScreen.TERMINAL_ENVIRONMENT ||
             currentScreen == AppScreen.TERMINAL_SETTINGS ||
@@ -780,7 +776,6 @@ fun MainScreen(
         if (!showEditor || !UserAuthManager.isLoggedIn(context)) return@LaunchedEffect
         UserAuthManager.markEditorSessionStart(context)
         UserAuthManager.notifyEditorOpen(context)
-        UserAuthManager.recordTaskEvent(context, "editor_opened")
         while (isActive && showEditor && UserAuthManager.isLoggedIn(context)) {
             // 服务端有效保活最小间隔为 10s，20s 周期避免大量“过于频繁”响应
             delay(20_000L)
@@ -944,7 +939,6 @@ fun MainScreen(
                             onOpenPrivacyPolicy = { currentScreen = AppScreen.PRIVACY },
                             onOpenUpdate = { currentScreen = AppScreen.UPDATE },
                             onOpenFeedback = { currentScreen = AppScreen.FEEDBACK },
-                            onOpenTroubleshoot = { currentScreen = AppScreen.TROUBLESHOOT },
                             onOpenDonate = { currentScreen = AppScreen.DONATE },
                             onOpenTerminalEnvironment = { currentScreen = AppScreen.TERMINAL_ENVIRONMENT },
                             onOpenTerminalSettings = { currentScreen = AppScreen.TERMINAL_SETTINGS },
@@ -986,7 +980,6 @@ fun MainScreen(
                         onBack = { currentScreen = AppScreen.PROJECT_LIST },
                         initialShowHistory = true
                     )
-                    AppScreen.TROUBLESHOOT -> TroubleshootScreen(onBack = { currentScreen = AppScreen.SETTINGS })
                     AppScreen.DONATE   -> DonateScreen(
                         onBack = { currentScreen = AppScreen.SETTINGS },
                         onOpenSourceLicenses = { currentScreen = AppScreen.OPEN_SOURCE_LICENSES }
@@ -1323,7 +1316,6 @@ private fun isSettingsDestination(screen: AppScreen): Boolean = screen in setOf(
     AppScreen.PRIVACY,
     AppScreen.UPDATE,
     AppScreen.FEEDBACK,
-    AppScreen.TROUBLESHOOT,
     AppScreen.DONATE,
     AppScreen.TERMINAL_ENVIRONMENT,
     AppScreen.TERMINAL_SETTINGS,

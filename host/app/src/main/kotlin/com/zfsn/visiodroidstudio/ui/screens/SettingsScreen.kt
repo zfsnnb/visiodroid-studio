@@ -246,7 +246,7 @@ fun SettingsScreen(
     onOpenPrivacyPolicy: () -> Unit,
     onOpenUpdate: () -> Unit,
     onOpenFeedback: () -> Unit,
-    onOpenTroubleshoot: () -> Unit,
+    onOpenTroubleshoot: () -> Unit = {},
     onOpenDonate: () -> Unit,
     onOpenTerminalEnvironment: () -> Unit,
     onOpenTerminalSettings: () -> Unit,
@@ -342,7 +342,7 @@ private fun SettingsScreenContent(
     onOpenPrivacyPolicy: () -> Unit,
     onOpenUpdate: () -> Unit,
     onOpenFeedback: () -> Unit,
-    onOpenTroubleshoot: () -> Unit,
+    onOpenTroubleshoot: () -> Unit = {},
     onOpenDonate: () -> Unit,
     onOpenTerminalEnvironment: () -> Unit,
     onOpenTerminalSettings: () -> Unit,
@@ -2084,16 +2084,6 @@ private fun SettingsScreenContent(
             }
             item {
                 SettingsCategoryCard(
-                    icon = Icons.Outlined.Help,
-                    title = "问题解答",
-                    description = "常见问题解答",
-                    iconContainerColor = Color.Transparent,
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    onClick = onOpenTroubleshoot
-                )
-            }
-            item {
-                SettingsCategoryCard(
                     icon = Icons.Outlined.Favorite,
                     title = "赞赏与致谢",
                     description = "支持开发者",
@@ -2225,7 +2215,7 @@ private fun AboutSettingsDetailPage(
     onOpenPrivacyPolicy: () -> Unit,
     onOpenUpdate: () -> Unit,
     onOpenFeedback: () -> Unit,
-    onOpenTroubleshoot: () -> Unit,
+    onOpenTroubleshoot: () -> Unit = {},
     onOpenDonate: () -> Unit,
     onOpenOnboarding: () -> Unit
 ) {
