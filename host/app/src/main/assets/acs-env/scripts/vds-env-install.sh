@@ -1146,7 +1146,7 @@ install_node() {
         return 0
     fi
 
-    # 与旧版 NodeRuntimeManager 一致：yuju 镜像优先，GitHub 作为兜底。
+    # 开源版：Node 运行时直接使用 GitHub 官方 Release（不再使用私有镜像）。
     NODE_MIRROR_URL="https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
     NODE_GITHUB_URL="https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
     zip="$VDS_DOWNLOAD_DIR/node-runtime.zip"

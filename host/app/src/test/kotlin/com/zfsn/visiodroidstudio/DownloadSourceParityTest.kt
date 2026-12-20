@@ -12,7 +12,7 @@ import org.junit.Test
  * 背景：安装流程从 Kotlin 迁移到终端脚本时，下载地址被私自改动：
  *   - ACS 清单的 4 个候选被砍成 1 个
  *   - Termux 的 3 个国内镜像被砍成 1 个
- *   - Node 的 yuju 镜像被换成 GitHub 直连
+ *   - Node 运行时统一使用 GitHub 官方 Release
  *   - 官方线路本应「不加速」却仍然走了加速
  *
  * 本测试把脚本里的每个地址钉死为旧版 Kotlin 中的原值，
