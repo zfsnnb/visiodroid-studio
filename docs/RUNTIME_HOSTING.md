@@ -7,7 +7,7 @@
 
 | 归档 | 用途 | 默认地址（当前通过） | 是否有公开替代 |
 |---|---|---|---|
-| `nodejs-mobile-v18.20.4-android.zip` | Node.js 项目运行时（libnode.so 等） | **可用**：`https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip` | 是，Node.js Mobile 官方 GitHub Release |
+| `nodejs-mobile-v18.20.4-android.zip` | Node.js 项目运行时（libnode.so 等） | **可用**：`https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/nodejs-mobile-v18.20.4-android.zip`（镜像，失败自动回退 `https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip`） | 是，Node.js Mobile 官方 GitHub Release |
 | `vds-native-arm64-v8a.zip` | VDS 自研原生扩展（arm64） | 占位：`https://your-runtime-host.example/vds-native-arm64-v8a.zip` | 否，需自建/自托管 |
 | `vds-native-armeabi-v7a.zip` | 同上（armv7） | `https://your-runtime-host.example/vds-native-armeabi-v7a.zip` | 否 |
 | `vds-native-x86_64.zip` | 同上（x86_64） | `https://your-runtime-host.example/vds-native-x86_64.zip` | 否 |
@@ -17,6 +17,8 @@
 | JDK / Android SDK / NDK / Gradle / CMake | 设备内构建工具链 | 公开源，见 `AcsSelfHostedEnvironmentInstaller.kt`（Google / 腾讯云 / 华为云 / jsDelivr / gh-proxy 回退） | 是 |
 
 > 占位地址 `your-runtime-host.example` 不可下载，是给自托管者的**替换标记**。
+>
+> 本仓库 Releases 已创建 **`runtime-v1`**：Node 运行时已作为附件托管；PHP / MariaDB / VDS native 归档待维护者补充到同一 Release 后，把对应占位符改为 `https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/<文件名>` 即可。
 
 ## 2. 覆盖地址（无需改代码）
 

@@ -21,7 +21,8 @@ object NodeRuntimeManager {
     const val PREFS_NAME = "VisioDroid_Node_Runtime"
     const val PREF_MANIFEST_URL = "node_runtime_manifest_url"
     const val DEFAULT_MANIFEST_URL = ""
-    const val NODEJS_MOBILE_ANDROID_ZIP_URL = "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
+    // 默认走本仓库 Release 镜像（大陆可直连），失败回退 Node.js Mobile 官方 GitHub Release
+    const val NODEJS_MOBILE_ANDROID_ZIP_URL = "https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/nodejs-mobile-v18.20.4-android.zip"
     const val NODEJS_MOBILE_ANDROID_ZIP_FALLBACK_URL = "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
     // 占位地址：VDS 自研 native so 无公开源，请自托管并替换，见 docs/RUNTIME_HOSTING.md
     const val VDS_NATIVE_SO_ARM64_V8A_URL = "https://your-runtime-host.example/vds-native-arm64-v8a.zip"

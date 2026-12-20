@@ -1147,7 +1147,7 @@ install_node() {
     fi
 
     # 开源版：Node 运行时直接使用 GitHub 官方 Release（不再使用私有镜像）。
-    NODE_MIRROR_URL="https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
+    NODE_MIRROR_URL="https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/nodejs-mobile-v18.20.4-android.zip"
     NODE_GITHUB_URL="https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
     zip="$VDS_DOWNLOAD_DIR/node-runtime.zip"
     if [ ! -s "$zip" ]; then
