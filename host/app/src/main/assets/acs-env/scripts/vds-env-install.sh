@@ -1184,13 +1184,13 @@ install_node() {
     # libnode 只是运行时；App 还要求 libvdsnode.so / libc++_shared.so 与 triplet 校验。
     case "$VDS_ABI" in
         arm64-v8a)
-            native_url="https://your-runtime-host.example/vds-native-arm64-v8a.zip"
+            native_url="https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/vds-native-arm64-v8a.zip"
             native_sha="1039acae15631c5b93cb3d6196995a578b511eaf07a67ee438e6a88e105e0d83" ;;
         armeabi-v7a)
-            native_url="https://your-runtime-host.example/vds-native-armeabi-v7a.zip"
+            native_url="https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/vds-native-armeabi-v7a.zip"
             native_sha="d8aad6035481c4841e5a18686da5cc8ccde11bd64e1cf108419003630ab907f8" ;;
         x86_64)
-            native_url="https://your-runtime-host.example/vds-native-x86_64.zip"
+            native_url="https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/vds-native-x86_64.zip"
             native_sha="3102d05109fc8bb378628f2058c2d8b3449c54c4d9324e2ba6629258f08b33c9" ;;
         *)
             rm -rf "$node_root"
@@ -1265,7 +1265,7 @@ install_php() {
         fi
     fi
 
-    url="${VDS_CUSTOM_PHP_URL:-https://your-runtime-host.example/php/lib.zip}"
+    url="${VDS_CUSTOM_PHP_URL:-https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/lib.zip}"
     expected_sha="b6265a72317fca42abde53e05bed7c598c22bb855981ea19455ce0567d7d1391"
     zip="$VDS_DOWNLOAD_DIR/php-runtime.zip"
     if [ ! -s "$zip" ] && ! ( vds_download "$url" "$zip" ); then

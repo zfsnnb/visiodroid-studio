@@ -94,7 +94,7 @@ fun buildProperty(name: String): String = sequenceOf(
 val mariadbRuntimeUrlRaw = sequenceOf(
     providers.gradleProperty("MARIADB_RUNTIME_URL").orNull,
     providers.environmentVariable("MARIADB_RUNTIME_URL").orNull,
-    "https://your-runtime-host.example/mariadb/vds-mariadb-runtime-10.11.4-arm64-v8a.zip",
+    "https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/vds-mariadb-runtime-10.11.4-arm64-v8a.zip",
 ).firstOrNull { !it.isNullOrBlank() }.orEmpty()
 require(!mariadbRuntimeUrlRaw.contains('\n') && !mariadbRuntimeUrlRaw.contains('\r')) {
     "MARIADB_RUNTIME_URL must not contain CR or LF characters"

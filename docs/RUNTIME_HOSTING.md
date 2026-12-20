@@ -8,17 +8,15 @@
 | 归档 | 用途 | 默认地址（当前通过） | 是否有公开替代 |
 |---|---|---|---|
 | `nodejs-mobile-v18.20.4-android.zip` | Node.js 项目运行时（libnode.so 等） | **可用**：`https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/nodejs-mobile-v18.20.4-android.zip`（镜像，失败自动回退 `https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip`） | 是，Node.js Mobile 官方 GitHub Release |
-| `vds-native-arm64-v8a.zip` | VDS 自研原生扩展（arm64） | 占位：`https://your-runtime-host.example/vds-native-arm64-v8a.zip` | 否，需自建/自托管 |
-| `vds-native-armeabi-v7a.zip` | 同上（armv7） | `https://your-runtime-host.example/vds-native-armeabi-v7a.zip` | 否 |
-| `vds-native-x86_64.zip` | 同上（x86_64） | `https://your-runtime-host.example/vds-native-x86_64.zip` | 否 |
-| `lib.zip` | PHP 8.2.8 运行时（`libphp-8.2.8.so`、`libc++_shared.so` 等） | 占位：`https://your-runtime-host.example/php/lib.zip` | 否，需自行打包/自托管 |
-| `vds-mariadb-runtime-10.11.4-arm64-v8a.zip` | PHP 项目数据库（MariaDB 运行时） | 占位：`https://your-runtime-host.example/mariadb/vds-mariadb-runtime-10.11.4-arm64-v8a.zip` | 否 |
+| `vds-native-arm64-v8a.zip` | VDS 自研原生扩展（arm64） | **可用**：`https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/vds-native-arm64-v8a.zip`（本仓库 Release 托管，可自建替换） | 原名源归档，已托管 |
+| `vds-native-armeabi-v7a.zip` | 同上（armv7） | `https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/vds-native-armeabi-v7a.zip` | 已托管 |
+| `vds-native-x86_64.zip` | 同上（x86_64） | `https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/vds-native-x86_64.zip` | 已托管 |
+| `lib.zip` | PHP 8.2.8 运行时（`libphp-8.2.8.so`、`libc++_shared.so` 等） | **可用**：`https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/lib.zip`（本仓库 Release 托管） | 已托管 |
+| `vds-mariadb-runtime-10.11.4-arm64-v8a.zip` | PHP 项目数据库（MariaDB 运行时） | **可用**：`https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/vds-mariadb-runtime-10.11.4-arm64-v8a.zip`（本仓库 Release 托管，仍可用 `MARIADB_RUNTIME_URL` 覆盖） | 已托管 |
 | Ubuntu RootFS | 终端（PRoot）环境 | 公开镜像，见 `terminal/TerminalRootfsSource.kt`（GitHub Xed-Editor / 国内镜像自动回退） | 是 |
 | JDK / Android SDK / NDK / Gradle / CMake | 设备内构建工具链 | 公开源，见 `AcsSelfHostedEnvironmentInstaller.kt`（Google / 腾讯云 / 华为云 / jsDelivr / gh-proxy 回退） | 是 |
 
-> 占位地址 `your-runtime-host.example` 不可下载，是给自托管者的**替换标记**。
->
-> 本仓库 Releases 已创建 **`runtime-v1`**：Node 运行时已作为附件托管；PHP / MariaDB / VDS native 归档待维护者补充到同一 Release 后，把对应占位符改为 `https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/<文件名>` 即可。
+> 所有运行时归档现已托管在本仓库 **`runtime-v1`** Release（直链格式 `https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/<文件名>`），下载即用；也可按第 3 节改为你自托管地址。
 
 ## 2. 覆盖地址（无需改代码）
 

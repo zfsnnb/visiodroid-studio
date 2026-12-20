@@ -312,8 +312,8 @@ class PhpRuntimeRepository(
     private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
 
     companion object {
-        // 占位地址：PHP 运行时压缩包无公开官方分发，请自托管后替换，见 docs/RUNTIME_HOSTING.md
-        const val RUNTIME_URL = "https://your-runtime-host.example/php/lib.zip"
+        // 本仓库 runtime-v1 Release 托管（可自托管替换，见 docs/RUNTIME_HOSTING.md）
+        const val RUNTIME_URL = "https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/lib.zip"
         const val RUNTIME_SHA256 = "b6265a72317fca42abde53e05bed7c598c22bb855981ea19455ce0567d7d1391"
         const val MAX_BYTES = 64L * 1024L * 1024L
         const val CONNECT_TIMEOUT_MS = 10_000

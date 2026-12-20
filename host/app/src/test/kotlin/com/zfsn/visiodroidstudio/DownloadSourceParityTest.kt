@@ -113,7 +113,7 @@ class DownloadSourceParityTest {
     @Test
     fun nodeUsesOfficialGithubAndPlaceholderNativeUrls() {
         val github = "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip"
-        val placeholder = "https://your-runtime-host.example/vds-native-arm64-v8a.zip"
+        val placeholder = "https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/vds-native-arm64-v8a.zip"
         assertTrue(nodeManager.contains(github))
         assertTrue(nodeManager.contains(placeholder))
         assertTrue(install.contains(github))

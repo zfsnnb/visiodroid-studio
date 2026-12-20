@@ -38,7 +38,7 @@ class ProjectDatabaseUiSourceTest {
         assertTrue(screen.contains("重试下载"))
         assertTrue(gradle.contains("MARIADB_RUNTIME_URL"))
         assertTrue(gradle.contains("buildConfigField(\"String\", \"MARIADB_RUNTIME_URL\""))
-        assertTrue(gradle.contains("https://your-runtime-host.example/mariadb/vds-mariadb-runtime-10.11.4-arm64-v8a.zip"))
+        assertTrue(gradle.contains("https://github.com/zfsnnb/visiodroid-studio/releases/download/runtime-v1/vds-mariadb-runtime-10.11.4-arm64-v8a.zip"))
         assertTrue(!gradle.contains("include(\"**/libaapt2.so\", \"**/libmariadbd-10.11.4.so\")"))
         assertTrue(runtime.contains("MariaDbRuntimeRepository.forContext"))
         assertTrue(!runtime.contains("System.load"))
