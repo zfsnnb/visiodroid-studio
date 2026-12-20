@@ -2098,11 +2098,6 @@ fun AppSidebarContent(
                 .weight(1f),
             contentPadding = PaddingValues(vertical = 8.dp)
         ) {
-            // —— 账户信息 ——
-            item {
-                SidebarSectionHeader(title = "账户信息")
-            }
-
             // —— 其他功能 ——
             item {
                 SidebarSectionHeader(title = "更多功能")
@@ -2114,24 +2109,6 @@ fun AppSidebarContent(
                     title = "开发者工具箱",
                     subtitle = "打开实用开发工具集合",
                     onClick = onOpenToolbox
-                )
-            }
-            item {
-                SidebarMenuItem(
-                    icon = Icons.Default.Forum,
-                    iconTint = Color(0xFF2196F3),
-                    title = "社区交流",
-                    subtitle = "与开发者交流、反馈问题",
-                    onClick = onOpenCommunity
-                )
-            }
-            item {
-                SidebarMenuItem(
-                    icon = Icons.Default.CloudSync,
-                    iconTint = Color(0xFF9C27B0),
-                    title = "云端备份",
-                    subtitle = "自备 WebDAV 或 HTTPS 存储服务",
-                    onClick = onOpenCloudBackup
                 )
             }
             item {
